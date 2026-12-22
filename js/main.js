@@ -138,7 +138,6 @@ const closeDrawer = () => {
 };
 
 document.getElementById("menuOpenBtn").addEventListener("click", openDrawer);
-document.getElementById("menuCloseBtn").addEventListener("click", closeDrawer);
 menuBackBtn.addEventListener("click", () => showDrawerView("menu"));
 overlay.addEventListener("click", closeDrawer);
 
