@@ -1,0 +1,143 @@
+/* ===== 1. Cafe Natural (Fraunces) ===== */
+:root, [data-style="cafe"] {
+  --title-font: "Fraunces", serif;
+  --border-width: 1px;
+  --radius: 10px;
+  --shadow: none;
+  --btn-shadow: none;
+  --bg: #f8f5ef;
+  --card: #fdfbf7;
+  --banner: #f2ece1;
+  --banner-text: #3d2b1f;
+  --text: #3d2b1f;
+  --muted: #7c6f64;
+  --border: #ddd3c3;
+  --accent: #3d2b1f;
+  --accent2: #8c6d52;
+  --bar-bg: #e5dccf;
+  --badge-bg: #fdfbf7;
+}
+[data-style="cafe"][data-color="matcha"] {
+  --bg: #f6f7f2; --card: #fcfdf9; --banner: #e9efe2; --banner-text: #3f5136;
+  --text: #2f3b29; --muted: #687561; --border: #cfd9c5; --accent: #5f7a52; --accent2: #8fa67e; --bar-bg: #dce5d3;
+}
+[data-style="cafe"][data-color="charcoal"] {
+  --bg: #f4f3ef; --card: #faf9f6; --banner: #eae8e1; --banner-text: #2f3337;
+  --text: #2f3337; --muted: #6c7075; --border: #d5d2c9; --accent: #3a3d40; --accent2: #75797d; --bar-bg: #dcdad2;
+}
+[data-style="cafe"][data-color="terracotta"] {
+  --bg: #f9f3ee; --card: #fdfaf7; --banner: #f3e4d8; --banner-text: #592e1b;
+  --text: #45281c; --muted: #8a6a5b; --border: #e3cfc0; --accent: #b85a38; --accent2: #d4886a; --bar-bg: #ead6c7;
+}
+[data-style="cafe"][data-color="blueberry"] {
+  --bg: #f4f5f9; --card: #fbfcfe; --banner: #e6e9f2; --banner-text: #333a54;
+  --text: #2d3247; --muted: #6a708a; --border: #cfd5e6; --accent: #5c6687; --accent2: #8c96b8; --bar-bg: #dce1ef;
+}
+
+/* ===== 2. Nordic Minimal Pastel (Quicksand) ===== */
+[data-style="nordic"] {
+  --title-font: "Quicksand", sans-serif;
+  --border-width: 1px;
+  --radius: 16px;
+  --shadow: 0 2px 12px rgba(20, 30, 45, 0.04);
+  --btn-shadow: none;
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --banner: #ebf0f5;
+  --banner-text: #2c3e50;
+  --text: #2c3e50;
+  --muted: #7b8a97;
+  --border: #e5eaef;
+  --accent: #6c8ead;
+  --accent2: #9db4c8;
+  --bar-bg: #dde5ec;
+  --badge-bg: #ffffff;
+}
+[data-style="nordic"][data-color="icegray"] {
+  --bg: #f5f6f7; --card: #ffffff; --banner: #eef0f2; --banner-text: #343a40;
+  --text: #343a40; --muted: #868e96; --border: #e9ecef; --accent: #6c757d; --accent2: #adb5bd; --bar-bg: #dee2e6;
+}
+[data-style="nordic"][data-color="sage"] {
+  --bg: #f2f6f4; --card: #ffffff; --banner: #e6f0ec; --banner-text: #2f453e;
+  --text: #2f453e; --muted: #6f857e; --border: #dce8e3; --accent: #6f968a; --accent2: #9ebdb3; --bar-bg: #d5e4de;
+}
+[data-style="nordic"][data-color="rose"] {
+  --bg: #f9f3f4; --card: #ffffff; --banner: #f4e6e9; --banner-text: #54363d;
+  --text: #54363d; --muted: #8f7279; --border: #ebdadd; --accent: #b87a86; --accent2: #d4a5ae; --bar-bg: #e6d2d6;
+}
+[data-style="nordic"][data-color="lavender"] {
+  --bg: #f5f3f9; --card: #ffffff; --banner: #ece8f5; --banner-text: #3e3454;
+  --text: #3e3454; --muted: #7c7191; --border: #e2dced; --accent: #8470a8; --accent2: #b0a0cc; --bar-bg: #dad2e8;
+}
+
+/* ===== 3. Fitness Modern (Nunito) ===== */
+[data-style="fitness"] {
+  --title-font: "Nunito", sans-serif;
+  --border-width: 1px;
+  --radius: 12px;
+  --shadow: none;
+  --btn-shadow: none;
+  --bg: #121519;
+  --card: #1c2128;
+  --banner: #222933;
+  --banner-text: #f0f4f8;
+  --text: #f0f4f8;
+  --muted: #8b949e;
+  --border: #2e3640;
+  --accent: #a3e635;
+  --accent2: #4ade80;
+  --bar-bg: #2f3844;
+  --badge-bg: #161b22;
+}
+[data-style="fitness"][data-color="slate"] {
+  --bg: #171c22; --card: #222831; --banner: #29313d; --banner-text: #f1f5f9;
+  --text: #f1f5f9; --muted: #94a3b8; --border: #334155; --accent: #22d3ee; --accent2: #38bdf8; --bar-bg: #334155; --badge-bg: #1b222a;
+}
+[data-style="fitness"][data-color="coral"] {
+  --bg: #f7f8fa; --card: #ffffff; --banner: #1e242b; --banner-text: #ffffff;
+  --text: #1e242b; --muted: #64748b; --border: #e2e8f0; --accent: #fb7185; --accent2: #f43f5e; --bar-bg: #334155; --badge-bg: #2a323c;
+}
+[data-style="fitness"][data-color="navy"] {
+  --bg: #0f172a; --card: #1e293b; --banner: #263449; --banner-text: #f8fafc;
+  --text: #f8fafc; --muted: #94a3b8; --border: #334155; --accent: #fbbf24; --accent2: #f59e0b; --bar-bg: #334155; --badge-bg: #131c31;
+}
+[data-style="fitness"][data-color="forest"] {
+  --bg: #0f1c18; --card: #172b25; --banner: #1f3931; --banner-text: #ecfdf5;
+  --text: #ecfdf5; --muted: #86a39a; --border: #2a473e; --accent: #34d399; --accent2: #6ee7b7; --bar-bg: #2a473e; --badge-bg: #12231e;
+}
+
+/* ===== 4. Retro Pop (Silkscreen) ===== */
+[data-style="retro"] {
+  --title-font: "Silkscreen", monospace;
+  --border-width: 2.5px;
+  --radius: 10px;
+  --shadow: 4px 4px 0 var(--border);
+  --btn-shadow: 2px 2px 0 var(--border);
+  --bg: #fdf6e3;
+  --card: #fffaf0;
+  --banner: #ffd166;
+  --banner-text: #2b2d42;
+  --text: #2b2d42;
+  --muted: #5c5f73;
+  --border: #2b2d42;
+  --accent: #e63946;
+  --accent2: #2a9d8f;
+  --bar-bg: #ffffff;
+  --badge-bg: #ffffff;
+}
+[data-style="retro"][data-color="mint"] {
+  --bg: #eef7f4; --card: #ffffff; --banner: #b8e4d4; --banner-text: #1f363d;
+  --text: #1f363d; --muted: #4f6d75; --border: #1f363d; --accent: #ff7f50; --accent2: #3a9d8f; --bar-bg: #f4fbf9; --badge-bg: #ffffff;
+}
+[data-style="retro"][data-color="neon"] {
+  --bg: #f3ecff; --card: #ffffff; --banner: #6c4ab6; --banner-text: #ffffff;
+  --text: #2d1b4e; --muted: #5f4b82; --border: #2d1b4e; --accent: #ff4fa3; --accent2: #00b4d8; --bar-bg: #f3ecff; --badge-bg: #ffffff;
+}
+[data-style="retro"][data-color="melon"] {
+  --bg: #fff9db; --card: #ffffff; --banner: #b2f2bb; --banner-text: #3d2c2e;
+  --text: #3d2c2e; --muted: #6c585a; --border: #3d2c2e; --accent: #e03131; --accent2: #2f9e44; --bar-bg: #ffffff; --badge-bg: #ffffff;
+}
+[data-style="retro"][data-color="pink"] {
+  --bg: #fff0f6; --card: #ffffff; --banner: #ffdeeb; --banner-text: #4a2040;
+  --text: #4a2040; --muted: #7a5270; --border: #4a2040; --accent: #e64980; --accent2: #f783ac; --bar-bg: #ffffff; --badge-bg: #ffffff;
+}
