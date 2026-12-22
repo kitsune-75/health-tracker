@@ -1,3 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Better Me Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@700;800&family=Quicksand:wght@600;700&family=Silkscreen&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="date-row">
+          <span class="header-date" id="headerDate">----年--月--日 (-)</span>
+          <input type="date" id="datePicker" class="date-picker-hidden" aria-label="日付を選択" />
+        </div>
+        <h1 class="app-title">Better Me Log</h1>
+      </div>
+      <button class="menu-btn" id="menuOpenBtn" aria-label="メニューを開く">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 先頭バナー：TODAY -->
+    <section class="card banner">
+      <div class="mission-top">
+        <span class="mission-label">TODAY</span>
+        <span class="mission-score" id="missionText">0 / 0 (0%)</span>
+      </div>
+      <div class="progress-outer">
+        <div class="progress-inner" id="missionBar"></div>
+      </div>
+      <div class="badge-row">
+        <span class="badge" id="streakBadge">連続 0日</span>
+        <span class="badge" id="weeklyBadge">Weekly 0 / 0</span>
+        <span class="badge" id="goalRemainBadge" style="display:none;"></span>
+      </div>
+    </section>
+
+    <!-- Today's Check -->
+    <section class="card">
+      <h2 class="section-title">Today's Check</h2>
+      <div class="sub-title">Daily</div>
+      <div id="dailyList"></div>
+
+      <div class="sub-title">Weekly</div>
+      <div id="weeklyList"></div>
+    </section>
+
+    <!-- This Week -->
+    <section class="card">
+      <h2 class="section-title">This Week</h2>
+      <div class="grid-wrap">
+        <table id="weekTable"></table>
+      </div>
+    </section>
+
+    <!-- Weight Log -->
+    <section class="card">
+      <h2 class="section-title">Weight Log</h2>
+      <div class="weight-input-row">
+        <input type="number" step="0.1" id="weightInput" placeholder="今日の体重 (kg)" />
+        <button class="btn primary" id="saveWeightBtn">記録</button>
+        <span id="weightStatus" class="note"></span>
+      </div>
+      <div class="chart-box">
+        <canvas id="weightChart"></canvas>
+      </div>
+    </section>
+  </div>
+
   <!-- 右上ハンバーガーメニュー（設定ドロワー） -->
   <div class="drawer-overlay" id="drawerOverlay"></div>
   <aside class="drawer" id="settingsDrawer" aria-label="設定メニュー">
@@ -6,80 +86,4 @@
         <button class="back-btn" id="menuBackBtn" aria-label="メニュー一覧に戻る" style="display:none;">‹ 戻る</button>
         <h3 id="drawerTitle">Menu</h3>
       </div>
-      <button class="close-btn" id="menuCloseBtn" aria-label="閉じる">×</button>
-    </div>
-
-    <div class="drawer-body">
-      <!-- トップ一覧（ここから各画面へ移動） -->
-      <nav class="drawer-nav" id="drawerNav">
-        <button class="drawer-nav-item" data-view="theme">
-          <span>Theme（4スタイル × 5色）</span>
-          <span class="nav-arrow">›</span>
-        </button>
-        <button class="drawer-nav-item" data-view="habit">
-          <span>Add Habit（習慣の追加）</span>
-          <span class="nav-arrow">›</span>
-        </button>
-        <button class="drawer-nav-item" data-view="target">
-          <span>Target Settings（目標設定）</span>
-          <span class="nav-arrow">›</span>
-        </button>
-        <button class="drawer-nav-item" data-view="data">
-          <span>Data Export / Import</span>
-          <span class="nav-arrow">›</span>
-        </button>
-      </nav>
-
-      <!-- 各画面（選んだものだけ表示） -->
-      <div class="drawer-view" data-view-panel="theme" style="display:none;">
-        <div class="style-tabs" id="styleTabs"></div>
-        <div class="color-grid" id="colorGrid"></div>
-      </div>
-
-      <div class="drawer-view" data-view-panel="habit" style="display:none;">
-        <div class="form-row">
-          <select id="newHabitType">
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-          </select>
-          <input type="number" id="newHabitTarget" min="1" max="7" value="1" style="display:none; max-width: 72px;" title="週の目標回数" />
-        </div>
-        <div class="form-row" style="margin-top: 8px;">
-          <input type="text" id="newHabitInput" placeholder="習慣名を入力..." />
-          <button class="btn primary" id="addHabitBtn" style="flex: 0 0 auto;">追加</button>
-        </div>
-        <div class="preset-label">テンプレートから追加：</div>
-        <div class="preset-chips" id="presetChips"></div>
-      </div>
-
-      <div class="drawer-view" data-view-panel="target" style="display:none;">
-        <div class="settings-grid">
-          <label class="field">開始体重 (kg)
-            <input type="number" step="0.1" id="startWeightInput" placeholder="例: 60.0" />
-          </label>
-          <label class="field">目標体重 (kg)
-            <input type="number" step="0.1" id="goalWeightInput" placeholder="例: 55.0" />
-          </label>
-          <label class="field">月ペース (kg)
-            <input type="number" step="0.1" id="paceInput" placeholder="例: 0.8" />
-          </label>
-          <label class="field">開始日
-            <input type="date" id="startDateInput" />
-          </label>
-        </div>
-        <button class="btn primary" id="saveSettingsBtn" style="margin-top: 12px; width: 100%;">目標を保存</button>
-      </div>
-
-      <div class="drawer-view" data-view-panel="data" style="display:none;">
-        <p class="note" style="margin-bottom: 10px;">記録データはこの端末のブラウザ内のみに保存されます。</p>
-        <div class="btn-group-vertical">
-          <button class="btn secondary" id="exportJsonBtn">JSON保存（復元用）</button>
-          <button class="btn" id="importJsonBtn">JSON読み込み</button>
-          <input type="file" id="importFileInput" accept=".json" style="display:none;" />
-          <button class="btn" id="exportRecordsCsvBtn">実績CSV出力</button>
-          <button class="btn" id="exportGoalsCsvBtn">目標CSV出力</button>
-        </div>
-        <button class="btn danger" id="resetAllBtn" style="margin-top: 16px; width: 100%;">全データを初期化</button>
-      </div>
-    </div>
-  </aside>
+      <button class="close-btn" id="menuCloseBtn" aria-label="閉じる">×</button
