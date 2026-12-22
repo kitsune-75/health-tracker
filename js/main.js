@@ -3,8 +3,13 @@ import { loadState, saveState, exportJson, exportRecordsCsv, exportGoalsCsv } fr
 import { updateDateHeader, renderThemeControls, renderBanner, renderHabits, renderWeekTable, renderPresets } from "./ui.js";
 import { renderWeightChart } from "./chart.js";
 
+function todayLocalKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 let state = loadState();
-let selectedDate = new Date().toISOString().slice(0, 10);
+let selectedDate = todayLocalKey();
 
 const datePicker = document.getElementById("datePicker");
 const drawer = document.getElementById("settingsDrawer");
@@ -20,11 +25,7 @@ function applyTheme() {
 function renderAll() {
   applyTheme();
   updateDateHeader(selectedDate);
-  renderThemeControls(state, () => {
-    applyTheme();
-    renderThemeControls(state, () => {});
-    renderAll();
-  });
+  renderThemeControls(state, renderAll);
   renderBanner(state, selectedDate);
   renderHabits(state, selectedDate, renderAll);
   renderWeekTable(state, selectedDate);
@@ -48,7 +49,7 @@ document.getElementById("menuCloseBtn").addEventListener("click", closeDrawer);
 overlay.addEventListener("click", closeDrawer);
 
 datePicker.addEventListener("change", () => {
-  selectedDate = datePicker.value || new Date().toISOString().slice(0, 10);
+  selectedDate = datePicker.value || todayLocalKey();
   renderAll();
 });
 
@@ -101,7 +102,13 @@ document.getElementById("importFileInput").addEventListener("change", (e) => {
   reader.onload = () => {
     try {
       const parsed = JSON.parse(reader.result);
-      state = { ...loadState(), ...parsed, settings: { ...loadState().settings, ...(parsed.settings || {}) } };
+      const base = loadState();
+      state = {
+        ...base,
+        ...parsed,
+        habits: Array.isArray(parsed.habits) ? parsed.habits : base.habits,
+        settings: { ...base.settings, ...(parsed.settings || {}) }
+      };
       saveState(state);
       renderAll();
       alert("データを復元しました。");
