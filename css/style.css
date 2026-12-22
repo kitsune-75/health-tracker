@@ -33,16 +33,46 @@ body {
   justify-content: space-between;
   align-items: center;
   padding: 4px 2px;
+  gap: 8px;
+}
+.header-left {
+  min-width: 0;
+}
+.date-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.date-nav-btn {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.date-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
 }
 .date-row {
   position: relative;
   display: inline-block;
+  padding: 0 4px;
 }
 .header-date {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--muted);
   cursor: pointer;
+  white-space: nowrap;
 }
 .date-picker-hidden {
   position: absolute;
@@ -52,19 +82,20 @@ body {
   cursor: pointer;
 }
 .app-title {
-  margin: 2px 0 0 0;
+  margin: 4px 0 0 0;
   font-family: var(--title-font);
-  font-size: 1.5rem;
-  line-height: 1.2;
+  font-size: 1.85rem;
+  line-height: 1.15;
   letter-spacing: 0.2px;
 }
 [data-style="retro"] .app-title {
-  font-size: 1.15rem;
+  font-size: 1.35rem;
 }
 
 .menu-btn {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -296,9 +327,10 @@ select {
   box-shadow: none;
 }
 .btn-del {
-  padding: 2px 8px;
+  padding: 3px 9px;
   font-size: 0.72rem;
   box-shadow: none;
+  flex-shrink: 0;
 }
 .note {
   font-size: 0.75rem;
@@ -361,15 +393,19 @@ select {
   text-overflow: ellipsis;
 }
 .back-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 8px;
   color: var(--text);
-  font-size: 0.78rem;
+  font-size: 1rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 0;
   cursor: pointer;
-  white-space: nowrap;
 }
 .close-btn {
   background: none;
@@ -417,6 +453,51 @@ select {
 
 .drawer-view {
   width: 100%;
+}
+
+.edit-save-bar {
+  margin-bottom: 14px;
+}
+.weekly-target-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.weekly-target-wrap input {
+  width: 54px;
+  text-align: center;
+}
+.edit-habit-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.edit-habit-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.edit-habit-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.edit-habit-name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.edit-habit-meta {
+  font-size: 0.72rem;
+  color: var(--muted);
 }
 
 .style-tabs {
@@ -478,6 +559,7 @@ select {
   display: flex;
   gap: 6px;
   width: 100%;
+  align-items: center;
 }
 .form-row input,
 .form-row select {
