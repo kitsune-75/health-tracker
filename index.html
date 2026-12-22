@@ -149,8 +149,11 @@
         <div id="editHabitList" class="edit-habit-list"></div>
       </div>
 
-      <!-- Target Settings -->
+      <!-- Target Settings（保存ボタンを上部へ） -->
       <div class="drawer-view" data-view-panel="target" style="display:none;">
+        <div class="edit-save-bar">
+          <button class="btn primary" id="saveSettingsBtn" style="width: 100%;">目標を保存</button>
+        </div>
         <div class="settings-grid">
           <label class="field">開始体重 (kg)
             <input type="number" step="0.1" id="startWeightInput" placeholder="例: 60.0" />
@@ -165,7 +168,6 @@
             <input type="date" id="startDateInput" />
           </label>
         </div>
-        <button class="btn primary" id="saveSettingsBtn" style="margin-top: 12px; width: 100%;">目標を保存</button>
       </div>
 
       <!-- Data Export / Import -->
