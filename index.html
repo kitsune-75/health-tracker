@@ -1,526 +1,148 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Habit & Weight Tracker</title>
+  <title>Better Me Log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@700;800&family=Quicksand:wght@600;700&family=Silkscreen&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    :root {
-      --bg: #f6f8fa;
-      --card: #ffffff;
-      --text: #1f2328;
-      --muted: #656d76;
-      --accent: #0969da;
-      --accent-soft: #ddf4ff;
-      --success: #1a7f37;
-      --border: #d0d7de;
-      --danger: #cf222e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    h1 {
-      font-size: 1.25rem;
-      margin: 0;
-    }
-    h2 {
-      font-size: 1rem;
-      margin: 0 0 12px 0;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin: 4px 0 0 0;
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    input[type="text"],
-    input[type="number"],
-    input[type="date"] {
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--text);
-    }
-    button {
-      padding: 8px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #fff;
-      color: var(--text);
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    button.danger {
-      color: var(--danger);
-      border-color: transparent;
-      background: transparent;
-      padding: 4px 8px;
-    }
-    .habit-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid #eef1f4;
-    }
-    .habit-item:last-child { border-bottom: none; }
-    .habit-label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      flex: 1;
-    }
-    .habit-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--success);
-    }
-    .habit-done {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-    .grid-wrap {
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    th, td {
-      padding: 6px;
-      border-bottom: 1px solid #eef1f4;
-      text-align: center;
-    }
-    th:first-child, td:first-child {
-      text-align: left;
-      white-space: nowrap;
-    }
-    .dot {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
-      background: #eaeef2;
-    }
-    .dot.checked {
-      background: var(--success);
-    }
-    .chart-box {
-      position: relative;
-      height: 240px;
-      width: 100%;
-      margin-top: 12px;
-    }
-    details summary {
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--accent);
-    }
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-  </style>
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div class="container">
-    <header>
-      <div>
-        <h1>Habit &amp; Weight Tracker</h1>
-        <p class="note">記録データはこの端末のブラウザ内のみに保存されます</p>
+    <header class="app-header">
+      <div class="header-left">
+        <div class="date-row">
+          <span class="header-date" id="headerDate">----年--月--日 (-)</span>
+          <input type="date" id="datePicker" class="date-picker-hidden" aria-label="日付を選択" />
+        </div>
+        <h1 class="app-title">Better Me Log</h1>
       </div>
-      <div class="row">
-        <input type="date" id="datePicker" />
-      </div>
+      <button class="menu-btn" id="menuOpenBtn" aria-label="メニューを開く">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
     </header>
 
-    <!-- 今日の習慣チェック -->
-    <section class="card">
-      <h2>今日のチェック</h2>
-      <div id="habitList"></div>
-      <div class="row" style="margin-top: 12px;">
-        <input type="text" id="newHabitInput" placeholder="新しい習慣を追加..." style="flex: 1; min-width: 180px;" />
-        <button class="primary" id="addHabitBtn">追加</button>
+    <!-- 先頭バナー：TODAY -->
+    <section class="card banner">
+      <div class="mission-top">
+        <span class="mission-label">TODAY</span>
+        <span class="mission-score" id="missionText">0 / 0 (0%)</span>
+      </div>
+      <div class="progress-outer">
+        <div class="progress-inner" id="missionBar"></div>
+      </div>
+      <div class="badge-row">
+        <span class="badge" id="streakBadge">連続 0日</span>
+        <span class="badge" id="weeklyBadge">Weekly 0 / 0</span>
+        <span class="badge" id="goalRemainBadge" style="display:none;"></span>
       </div>
     </section>
 
-    <!-- 直近7日間の記録 -->
+    <!-- Today's Check -->
     <section class="card">
-      <h2>直近7日間の達成状況</h2>
+      <h2 class="section-title">Today's Check</h2>
+      <div class="sub-title">Daily</div>
+      <div id="dailyList"></div>
+
+      <div class="sub-title">Weekly</div>
+      <div id="weeklyList"></div>
+    </section>
+
+    <!-- This Week -->
+    <section class="card">
+      <h2 class="section-title">This Week</h2>
       <div class="grid-wrap">
         <table id="weekTable"></table>
       </div>
     </section>
 
-    <!-- 体重記録と理論値グラフ -->
+    <!-- Weight Log -->
     <section class="card">
-      <h2>体重記録と目標推移</h2>
-      <div class="row">
-        <input type="number" step="0.1" id="weightInput" placeholder="今日の体重 (kg)" style="width: 160px;" />
-        <button class="primary" id="saveWeightBtn">記録する</button>
+      <h2 class="section-title">Weight Log</h2>
+      <div class="weight-input-row">
+        <input type="number" step="0.1" id="weightInput" placeholder="今日の体重 (kg)" />
+        <button class="btn primary" id="saveWeightBtn">記録</button>
         <span id="weightStatus" class="note"></span>
       </div>
       <div class="chart-box">
         <canvas id="weightChart"></canvas>
       </div>
-
-      <details style="margin-top: 14px;">
-        <summary>目標設定（開始体重・目標体重・ペース）</summary>
-        <div class="settings-grid">
-          <label class="field">
-            開始体重 (kg)
-            <input type="number" step="0.1" id="startWeightInput" placeholder="例: 60.0" />
-          </label>
-          <label class="field">
-            目標体重 (kg)
-            <input type="number" step="0.1" id="goalWeightInput" placeholder="例: 55.0" />
-          </label>
-          <label class="field">
-            月あたり減量ペース (kg)
-            <input type="number" step="0.1" id="paceInput" placeholder="例: 0.8" />
-          </label>
-          <label class="field">
-            開始日
-            <input type="date" id="startDateInput" />
-          </label>
-        </div>
-        <div class="row" style="margin-top: 10px;">
-          <button class="primary" id="saveSettingsBtn">設定を保存</button>
-          <button class="danger" id="resetAllBtn">全データを初期化</button>
-        </div>
-      </details>
     </section>
   </div>
 
-  <script>
-    const STORAGE_KEY = "simple_habit_weight_tracker_v1";
+  <!-- 右上ハンバーガーメニュー（設定ドロワー） -->
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="settingsDrawer" aria-label="設定メニュー">
+    <div class="drawer-header">
+      <h3>Menu</h3>
+      <button class="close-btn" id="menuCloseBtn" aria-label="閉じる">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <h4>Theme（4スタイル × 5色）</h4>
+        <div class="style-tabs" id="styleTabs"></div>
+        <div class="color-grid" id="colorGrid"></div>
+      </div>
 
-    const DEFAULT_STATE = {
-      habits: [
-        { id: "h1", name: "習慣 1（設定で自由に変更できます）" },
-        { id: "h2", name: "習慣 2" },
-        { id: "h3", name: "習慣 3" }
-      ],
-      checks: {},   // { "YYYY-MM-DD": { "h1": true } }
-      weights: {},  // { "YYYY-MM-DD": 60.0 }
-      settings: {
-        startWeight: null,
-        goalWeight: null,
-        pacePerMonth: 0.8,
-        startDate: new Date().toISOString().slice(0, 10)
-      }
-    };
+      <div class="drawer-section">
+        <h4>Add Habit</h4>
+        <div class="form-row">
+          <select id="newHabitType">
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+          </select>
+          <input type="number" id="newHabitTarget" min="1" max="7" value="1" style="display:none; max-width: 72px;" title="週の目標回数" />
+        </div>
+        <div class="form-row" style="margin-top: 8px;">
+          <input type="text" id="newHabitInput" placeholder="習慣名を入力..." />
+          <button class="btn primary" id="addHabitBtn">追加</button>
+        </div>
+        <div class="preset-label">テンプレートから追加：</div>
+        <div class="preset-chips" id="presetChips"></div>
+      </div>
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
-        };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
+      <div class="drawer-section">
+        <h4>Target Settings</h4>
+        <div class="settings-grid">
+          <label class="field">開始体重 (kg)
+            <input type="number" step="0.1" id="startWeightInput" placeholder="例: 60.0" />
+          </label>
+          <label class="field">目標体重 (kg)
+            <input type="number" step="0.1" id="goalWeightInput" placeholder="例: 55.0" />
+          </label>
+          <label class="field">月ペース (kg)
+            <input type="number" step="0.1" id="paceInput" placeholder="例: 0.8" />
+          </label>
+          <label class="field">開始日
+            <input type="date" id="startDateInput" />
+          </label>
+        </div>
+        <button class="btn primary" id="saveSettingsBtn" style="margin-top: 10px; width: 100%;">目標を保存</button>
+      </div>
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+      <div class="drawer-section">
+        <h4>Data Export / Import</h4>
+        <p class="note" style="margin-bottom: 8px;">記録データはこの端末のブラウザ内のみに保存されます。</p>
+        <div class="btn-group-vertical">
+          <button class="btn secondary" id="exportJsonBtn">JSON保存（復元用）</button>
+          <button class="btn" id="importJsonBtn">JSON読み込み</button>
+          <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+          <button class="btn" id="exportRecordsCsvBtn">実績CSV出力</button>
+          <button class="btn" id="exportGoalsCsvBtn">目標CSV出力</button>
+        </div>
+        <button class="btn danger" id="resetAllBtn" style="margin-top: 14px; width: 100%;">全データを初期化</button>
+      </div>
+    </div>
+  </aside>
 
-    function formatDate(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    let state = loadState();
-    let selectedDate = formatDate(new Date());
-    let chartInstance = null;
-
-    const datePicker = document.getElementById("datePicker");
-    const habitListEl = document.getElementById("habitList");
-    const newHabitInput = document.getElementById("newHabitInput");
-    const addHabitBtn = document.getElementById("addHabitBtn");
-    const weekTableEl = document.getElementById("weekTable");
-    const weightInput = document.getElementById("weightInput");
-    const saveWeightBtn = document.getElementById("saveWeightBtn");
-    const weightStatus = document.getElementById("weightStatus");
-    const startWeightInput = document.getElementById("startWeightInput");
-    const goalWeightInput = document.getElementById("goalWeightInput");
-    const paceInput = document.getElementById("paceInput");
-    const startDateInput = document.getElementById("startDateInput");
-    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
-    const resetAllBtn = document.getElementById("resetAllBtn");
-
-    datePicker.value = selectedDate;
-
-    function renderHabits() {
-      const dayChecks = state.checks[selectedDate] || {};
-      habitListEl.innerHTML = "";
-
-      if (state.habits.length === 0) {
-        habitListEl.innerHTML = '<p class="note">習慣が登録されていません。下の欄から追加してください。</p>';
-        return;
-      }
-
-      state.habits.forEach((h) => {
-        const isDone = Boolean(dayChecks[h.id]);
-        const row = document.createElement("div");
-        row.className = "habit-item";
-
-        const label = document.createElement("label");
-        label.className = "habit-label";
-
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = isDone;
-        cb.addEventListener("change", () => {
-          if (!state.checks[selectedDate]) state.checks[selectedDate] = {};
-          state.checks[selectedDate][h.id] = cb.checked;
-          saveState();
-          renderHabits();
-          renderWeekTable();
-        });
-
-        const span = document.createElement("span");
-        span.textContent = h.name;
-        if (isDone) span.className = "habit-done";
-
-        label.appendChild(cb);
-        label.appendChild(span);
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "danger";
-        delBtn.textContent = "削除";
-        delBtn.addEventListener("click", () => {
-          state.habits = state.habits.filter((item) => item.id !== h.id);
-          saveState();
-          renderHabits();
-          renderWeekTable();
-        });
-
-        row.appendChild(label);
-        row.appendChild(delBtn);
-        habitListEl.appendChild(row);
-      });
-    }
-
-    function renderWeekTable() {
-      const base = new Date(selectedDate + "T00:00:00");
-      const dates = [];
-      for (let i = 6; i >= 0; i--) {
-        const d = new Date(base);
-        d.setDate(base.getDate() - i);
-        dates.push(d);
-      }
-
-      let html = "<thead><tr><th>習慣</th>";
-      dates.forEach((d) => {
-        html += `<th>${d.getMonth() + 1}/${d.getDate()}</th>`;
-      });
-      html += "</tr></thead><tbody>";
-
-      state.habits.forEach((h) => {
-        html += `<tr><td>${escapeHtml(h.name)}</td>`;
-        dates.forEach((d) => {
-          const key = formatDate(d);
-          const checked = Boolean(state.checks[key]?.[h.id]);
-          html += `<td><span class="dot ${checked ? "checked" : ""}"></span></td>`;
-        });
-        html += "</tr>";
-      });
-
-      html += "</tbody>";
-      weekTableEl.innerHTML = html;
-    }
-
-    function renderWeightInputs() {
-      const val = state.weights[selectedDate];
-      weightInput.value = val !== undefined ? val : "";
-      weightStatus.textContent = val !== undefined ? `${selectedDate}: ${val} kg 記録済み` : "未記録";
-
-      startWeightInput.value = state.settings.startWeight ?? "";
-      goalWeightInput.value = state.settings.goalWeight ?? "";
-      paceInput.value = state.settings.pacePerMonth ?? 0.8;
-      startDateInput.value = state.settings.startDate || formatDate(new Date());
-    }
-
-    function renderChart() {
-      const ctx = document.getElementById("weightChart").getContext("2d");
-      const weightDates = Object.keys(state.weights).sort();
-      const sWeight = Number(state.settings.startWeight);
-      const gWeight = Number(state.settings.goalWeight);
-      const pace = Number(state.settings.pacePerMonth) || 0.8;
-
-      const labelSet = new Set(weightDates);
-      const hasTheory = !Number.isNaN(sWeight) && sWeight > 0 && !Number.isNaN(gWeight) && gWeight > 0 && sWeight > gWeight;
-
-      const theoryMap = {};
-      if (hasTheory) {
-        const start = new Date((state.settings.startDate || formatDate(new Date())) + "T00:00:00");
-        const monthsNeeded = Math.ceil((sWeight - gWeight) / pace);
-        for (let m = 0; m <= monthsNeeded; m++) {
-          const d = new Date(start);
-          d.setMonth(start.getMonth() + m);
-          const key = formatDate(d);
-          const w = Math.max(gWeight, Number((sWeight - pace * m).toFixed(1)));
-          theoryMap[key] = w;
-          labelSet.add(key);
-        }
-      }
-
-      const labels = Array.from(labelSet).sort();
-      const actualData = labels.map((k) => (state.weights[k] !== undefined ? state.weights[k] : null));
-      const theoryData = labels.map((k) => (theoryMap[k] !== undefined ? theoryMap[k] : null));
-
-      if (chartInstance) chartInstance.destroy();
-
-      chartInstance = new Chart(ctx, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [
-            {
-              label: "実測 (kg)",
-              data: actualData,
-              borderColor: "#0969da",
-              backgroundColor: "#0969da",
-              spanGaps: true,
-              tension: 0.2
-            },
-            ...(hasTheory ? [{
-              label: "理論値 (kg)",
-              data: theoryData,
-              borderColor: "#1a7f37",
-              borderDash: [5, 5],
-              spanGaps: true,
-              tension: 0
-            }] : [])
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: false }
-          }
-        }
-      });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    datePicker.addEventListener("change", () => {
-      selectedDate = datePicker.value || formatDate(new Date());
-      renderAll();
-    });
-
-    addHabitBtn.addEventListener("click", () => {
-      const name = newHabitInput.value.trim();
-      if (!name) return;
-      state.habits.push({ id: "h_" + Date.now(), name });
-      newHabitInput.value = "";
-      saveState();
-      renderHabits();
-      renderWeekTable();
-    });
-
-    saveWeightBtn.addEventListener("click", () => {
-      const val = parseFloat(weightInput.value);
-      if (Number.isNaN(val) || val <= 0) return;
-      state.weights[selectedDate] = val;
-      saveState();
-      renderWeightInputs();
-      renderChart();
-    });
-
-    saveSettingsBtn.addEventListener("click", () => {
-      const sw = parseFloat(startWeightInput.value);
-      const gw = parseFloat(goalWeightInput.value);
-      const pm = parseFloat(paceInput.value);
-      state.settings.startWeight = Number.isNaN(sw) ? null : sw;
-      state.settings.goalWeight = Number.isNaN(gw) ? null : gw;
-      state.settings.pacePerMonth = Number.isNaN(pm) || pm <= 0 ? 0.8 : pm;
-      state.settings.startDate = startDateInput.value || formatDate(new Date());
-      saveState();
-      renderChart();
-    });
-
-    resetAllBtn.addEventListener("click", () => {
-      if (!confirm("このブラウザに保存されている全データを初期化しますか？")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = loadState();
-      renderAll();
-    });
-
-    function renderAll() {
-      renderHabits();
-      renderWeekTable();
-      renderWeightInputs();
-      renderChart();
-    }
-
-    renderAll();
-  </script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
