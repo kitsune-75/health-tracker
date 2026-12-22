@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>マイ健康＆下腹スッキリ ハビットトラッカー</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#F4F7F4',
+              100: '#E5EDE5',
+              200: '#CCDCCB',
+              300: '#A5C1A3',
+              400: '#7CA17A',
+              500: '#5C825A',
+              600: '#486846',
+              700: '#3B533A',
+              800: '#314430',
+              900: '#293829',
+            },
+            warmbg: '#FAF9F6',
+            cardbg: '#FFFFFF',
+            slateink: '#334155',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #334155;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .habit-checkbox:checked + div {
+      background-color: #5C825A;
+      border-color: #5C825A;
+    }
+    .habit-checkbox:checked + div svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .transition-smooth {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-14">
+
+  <!-- ヘッダー -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-sage-100 sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div>
+        <h1 class="text-base sm:text-lg font-bold text-sage-800 tracking-tight">マイ健康＆下腹スッキリ ハビットトラッカー</h1>
+        <p class="text-[11px] sm:text-xs text-slate-500">無理なく続く・健診と下腹のための毎日チェック</p>
+      </div>
+      <div class="text-right shrink-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-sage-100 text-sage-700">
+          目標 約7ヶ月〜1年
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- 1. 概要・マイルストーンカード -->
+    <section class="bg-cardbg rounded-2xl p-4 sm:p-6 shadow-sm border border-sage-100">
+      <div class="grid grid-cols-3 gap-2 sm:gap-4 text-center mb-5">
+        <div class="bg-sage-50 rounded-xl p-2.5 sm:p-3">
+          <div class="text-[11px] text-slate-500 mb-0.5">身長 / スタート</div>
+          <div class="text-sm sm:text-base font-bold text-slate-700">158cm / 62.0<span class="text-xs font-normal ml-0.5">kg</span></div>
+        </div>
+        <div class="bg-sage-50 rounded-xl p-2.5 sm:p-3 ring-1 ring-sage-200">
+          <div class="text-[11px] text-sage-700 font-medium mb-0.5">現在の最新体重</div>
+          <div class="text-base sm:text-xl font-bold text-sage-700"><span id="summary-current-weight">62.0</span><span class="text-xs font-normal ml-0.5">kg</span></div>
+        </div>
+        <div class="bg-sage-50 rounded-xl p-2.5 sm:p-3">
+          <div class="text-[11px] text-slate-500 mb-0.5">適正体重 (BMI 22)</div>
+          <div class="text-sm sm:text-base font-bold text-slate-700">54.9<span class="text-xs font-normal ml-0.5">kg</span></div>
+        </div>
+      </div>
+
+      <!-- 進捗バー -->
+      <div>
+        <div class="flex justify-between items-end mb-1.5 text-xs">
+          <span class="font-medium text-slate-600">目標（-7.1kg）までの進捗</span>
+          <span class="font-bold text-sage-700" id="milestone-text">あと 7.1 kg（0%）</span>
+        </div>
+        <div class="w-full h-3 bg-sage-100 rounded-full overflow-hidden">
+          <div id="milestone-bar" class="h-full bg-sage-500 rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <div class="flex justify-between text-[10px] text-slate-400 mt-1.5">
+          <span>62.0kg</span>
+          <span>1〜2ヶ月: 下腹スッキリ</span>
+          <span>3〜4ヶ月: 健診数値</span>
+          <span>54.9kg</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. デイリー・ハビットトラッカー -->
+    <section class="bg-cardbg rounded-2xl p-4 sm:p-6 shadow-sm border border-sage-100">
+      <!-- 日付切り替え -->
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <button id="prev-day-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 text-xs font-medium transition-smooth active:scale-95">
+          ← 前日
+        </button>
+        <div class="text-center">
+          <div id="selected-date-label" class="text-sm sm:text-base font-bold text-slate-800">2026年12月22日 (火)</div>
+          <button id="today-btn" type="button" class="text-[11px] text-sage-600 hover:underline font-medium">今日に戻る</button>
+        </div>
+        <button id="next-day-btn" type="button" class="px-3 py-1.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 text-xs font-medium transition-smooth active:scale-95">
+          翌日 →
+        </button>
+      </div>
+
+      <!-- 今日の達成度 -->
+      <div class="bg-sage-50/70 rounded-xl p-3 mb-5 border border-sage-100">
+        <div class="flex justify-between items-center text-xs mb-1.5">
+          <span class="font-medium text-sage-800">選択日の達成度（毎日の必須6項目）</span>
+          <span class="font-bold text-sage-700" id="daily-progress-text">0 / 6（0%）</span>
+        </div>
+        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-sage-100">
+          <div id="daily-progress-bar" class="h-full bg-sage-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- チェックリスト本体 -->
+      <div id="habit-list-container" class="space-y-5">
+        <!-- JSで描画 -->
+      </div>
+
+      <!-- 週間ミニチェック表（月〜日） -->
+      <div class="mt-6 pt-5 border-t border-sage-100">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs sm:text-sm font-bold text-slate-700">今週のチェック状況（月〜日）</h3>
+          <span class="text-[11px] text-slate-500" id="weekly-range-label"></span>
+        </div>
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table class="w-full text-center border-collapse min-w-[340px]">
+            <thead>
+              <tr id="weekly-grid-header" class="text-[11px] text-slate-500 border-b border-sage-100">
+                <!-- JSで描画 -->
+              </tr>
+            </thead>
+            <tbody id="weekly-grid-body" class="divide-y divide-sage-50 text-xs">
+              <!-- JSで描画 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 理論値グラフ ＆ 体重ログ入力 -->
+    <section class="bg-cardbg rounded-2xl p-4 sm:p-6 shadow-sm border border-sage-100">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">体重シミュレーション（理論値グラフ）</h2>
+          <p class="text-xs text-slate-500">2026年12月スタート（62.0kg）から12ヶ月間の推移目安</p>
+        </div>
+      </div>
+
+      <!-- 体重入力フォーム -->
+      <div class="bg-sage-50 rounded-xl p-3.5 mb-5 border border-sage-100">
+        <div class="flex flex-wrap items-end gap-2.5">
+          <div class="flex-1 min-w-[130px]">
+            <label for="weight-date-input" class="block text-[11px] font-medium text-sage-800 mb-1">記録する日付</label>
+            <input type="date" id="weight-date-input" class="w-full px-3 py-2 text-sm bg-white border border-sage-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-400">
+          </div>
+          <div class="w-28">
+            <label for="weight-value-input" class="block text-[11px] font-medium text-sage-800 mb-1">体重 (kg)</label>
+            <input type="number" id="weight-value-input" step="0.1" min="35" max="150" placeholder="61.5" class="w-full px-3 py-2 text-sm bg-white border border-sage-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sage-400">
+          </div>
+          <button id="save-weight-btn" type="button" class="px-4 py-2 bg-sage-600 hover:bg-sage-700 text-white text-sm font-medium rounded-xl transition-smooth active:scale-95 shrink-0">
+            記録する
+          </button>
+        </div>
+        <div id="weight-toast" class="text-xs text-sage-700 font-medium mt-2 hidden"></div>
+      </div>
+
+      <!-- グラフキャンバス -->
+      <div class="relative w-full h-64 sm:h-72">
+        <canvas id="weightChart"></canvas>
+      </div>
+
+      <!-- 最近の体重ログ -->
+      <div class="mt-4 pt-3 border-t border-sage-100">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-600">最近の体重記録</span>
+          <span class="text-[11px] text-slate-400">※端末に自動保存されます</span>
+        </div>
+        <div id="recent-weight-logs" class="flex flex-wrap gap-2 text-xs">
+          <!-- JSで描画 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. いつでも見返せるリファレンス表（タブ切り替え） -->
+    <section class="bg-cardbg rounded-2xl p-4 sm:p-6 shadow-sm border border-sage-100">
+      <h2 class="text-base font-bold text-slate-800 mb-3">やること一覧・リファレンス表</h2>
+
+      <!-- タブボタン -->
+      <div class="flex gap-1.5 bg-sage-50 p-1 rounded-xl mb-4 overflow-x-auto">
+        <button type="button" data-tab="tab-all" class="ref-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-bold whitespace-nowrap transition-smooth bg-white text-sage-800 shadow-sm">
+          やること一覧
+        </button>
+        <button type="button" data-tab="tab-pool" class="ref-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-smooth text-slate-500 hover:text-sage-700">
+          プール60分メニュー
+        </button>
+        <button type="button" data-tab="tab-quick" class="ref-tab-btn flex-1 py-2 px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-smooth text-slate-500 hover:text-sage-700">
+          迷ったときの30秒運動
+        </button>
+      </div>
+
+      <!-- タブ1: やること一覧 -->
+      <div id="tab-all" class="ref-tab-content overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs min-w-[420px]">
+          <thead>
+            <tr class="border-b border-sage-200 text-sage-800 bg-sage-50/70">
+              <th class="py-2.5 px-3 font-semibold rounded-tl-lg">項目</th>
+              <th class="py-2.5 px-2 font-semibold whitespace-nowrap">頻度</th>
+              <th class="py-2.5 px-3 font-semibold rounded-tr-lg">効果・コツ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sage-100">
+            <tr>
+              <td class="py-2.5 px-3 font-medium text-slate-800">フィットボクシング（10分）</td>
+              <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 bg-sage-100 text-sage-700 rounded-full text-[10px] font-medium">毎日</span></td>
+              <td class="py-2.5 px-3 text-slate-600">下腹・ウエストのひねり＋有酸素運動。パンチ時に息を吐きお腹をへこませる。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-medium text-slate-800">歯磨きスクワット</td>
+              <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 bg-sage-100 text-sage-700 rounded-full text-[10px] font-medium">毎日</span></td>
+              <td class="py-2.5 px-3 text-slate-600">下半身の大きな筋肉で代謝アップ。膝より「お尻を後ろに引く」意識。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-medium text-slate-800">ついで運動・ドローイン</td>
+              <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 bg-sage-100 text-sage-700 rounded-full text-[10px] font-medium">毎日</span></td>
+              <td class="py-2.5 px-3 text-slate-600">トイレ後やお湯待ちの15〜30秒。むくみ・下腹のハリ感を予防。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-medium text-slate-800">通勤ウォーキング</td>
+              <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 bg-amber-50 text-amber-700 rounded-full text-[10px] font-medium">週1回</span></td>
+              <td class="py-2.5 px-3 text-slate-600">片道20〜25分。靴半足分だけ歩幅を広げて早歩きすると消費量アップ。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-medium text-slate-800">プール（60分）</td>
+              <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 bg-sky-50 text-sky-700 rounded-full text-[10px] font-medium">2027年〜週1</span></td>
+              <td class="py-2.5 px-3 text-slate-600">浮力と水圧で下腹・体幹に効果大。関節負担ゼロの全身有酸素運動。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-medium text-slate-800">調整豆乳→無調整/低糖質</td>
+              <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 bg-sage-100 text-sage-700 rounded-full text-[10px] font-medium">毎日</span></td>
+              <td class="py-2.5 px-3 text-slate-600">健診の糖・脂質対策。まずは1日1〜2杯分だけ置き換えでOK。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-medium text-slate-800">朝・昼にタンパク質1品</td>
+              <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 bg-sage-100 text-sage-700 rounded-full text-[10px] font-medium">毎日</span></td>
+              <td class="py-2.5 px-3 text-slate-600">ゆで卵・ギリシャヨーグルト・かきたま/豆乳スープで満足感と代謝維持。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-medium text-slate-800">夕食サラダ＋食後10分立つ</td>
+              <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 bg-sage-100 text-sage-700 rounded-full text-[10px] font-medium">毎日</span></td>
+              <td class="py-2.5 px-3 text-slate-600">サラダにツナ・チキン等を追加。食後の片付け等で血糖値の急上昇を防止。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- タブ2: プール60分メニュー -->
+      <div id="tab-pool" class="ref-tab-content hidden overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs min-w-[400px]">
+          <thead>
+            <tr class="border-b border-sage-200 text-sage-800 bg-sage-50/70">
+              <th class="py-2.5 px-3 font-semibold rounded-tl-lg whitespace-nowrap">時間</th>
+              <th class="py-2.5 px-3 font-semibold">パート・内容</th>
+              <th class="py-2.5 px-3 font-semibold rounded-tr-lg">下腹に効かせるコツ</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sage-100">
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-sage-700 whitespace-nowrap">0〜10分</td>
+              <td class="py-2.5 px-3 font-medium text-slate-800">ウォームアップ（普通歩き）</td>
+              <td class="py-2.5 px-3 text-slate-600">水温と水圧に慣れ、全身の血流を上げる。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-sage-700 whitespace-nowrap">10〜25分</td>
+              <td class="py-2.5 px-3 font-medium text-slate-800">下腹・体幹ウォーク（各5分）<br><span class="text-[11px] font-normal text-slate-500">大股歩き / ひねり歩き / 後ろ歩き</span></td>
+              <td class="py-2.5 px-3 text-slate-600">おへそを背骨に引き込む意識（ドローイン）をキープ。水の抵抗で腹斜筋・腸腰筋を刺激。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-sage-700 whitespace-nowrap">25〜50分</td>
+              <td class="py-2.5 px-3 font-medium text-slate-800">脂肪燃焼スイム<br><span class="text-[11px] font-normal text-slate-500">クロール・平泳ぎ（ビート板もOK）</span></td>
+              <td class="py-2.5 px-3 text-slate-600">25〜50m泳いで20〜30秒休憩。「鼻歌が歌える程度」のゆったりペースが最も燃えやすい。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-bold text-sage-700 whitespace-nowrap">50〜60分</td>
+              <td class="py-2.5 px-3 font-medium text-slate-800">クールダウン（ゆっくり歩き・ストレッチ）</td>
+              <td class="py-2.5 px-3 text-slate-600">壁につかまって肩・股関節をほぐす。上がったらタンパク質でどか食い予防。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- タブ3: 迷ったときの30秒運動 -->
+      <div id="tab-quick" class="ref-tab-content hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="bg-sage-50 rounded-xl p-3.5 border border-sage-100">
+            <div class="font-bold text-sage-800 mb-1">足が重い・むくむとき</div>
+            <div class="font-semibold text-slate-800 mb-1">片足かかと上げ（左右10回）</div>
+            <p class="text-slate-600 leading-relaxed">洗面台やカウンターに軽く手を添え、片足を浮かせて軸足のかかとをゆっくり上下。ふくらはぎのポンプ作用で冷えとむくみを解消。</p>
+          </div>
+          <div class="bg-sage-50 rounded-xl p-3.5 border border-sage-100">
+            <div class="font-bold text-sage-800 mb-1">肩・背中が重いとき</div>
+            <div class="font-semibold text-slate-800 mb-1">W字の肩甲骨寄せ（10回）</div>
+            <p class="text-slate-600 leading-relaxed">両腕をバンザイから肘を曲げて脇腹へ引き下ろし「W」の字に。肩甲骨を背骨にギュッと寄せて猫背と巻き肩をリセット。</p>
+          </div>
+          <div class="bg-sage-50 rounded-xl p-3.5 border border-sage-100">
+            <div class="font-bold text-sage-800 mb-1">下腹が気になるとき</div>
+            <div class="font-semibold text-slate-800 mb-1">ドローイン（10秒キープ×2）</div>
+            <p class="text-slate-600 leading-relaxed">口から細く息を吐きながら「おへそを背骨にくっつける」イメージでお腹を限界までへこませ、浅い呼吸のままキープ。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="text-center text-[11px] text-slate-400 pt-2">
+      データはブラウザのローカルストレージに保存されます。完璧を目指さず、できる日だけでOK！
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 定数・ハビット定義
+    // =========================================================================
+    const START_WEIGHT = 62.0;
+    const TARGET_WEIGHT = 54.9;
+    const STORAGE_KEY_HABITS = 'myHealthHabits_v1';
+    const STORAGE_KEY_WEIGHTS = 'myHealthWeights_v1';
+
+    const HABIT_CATEGORIES = [
+      {
+        title: '毎日の運動・動き',
+        badge: '毎日',
+        badgeClass: 'bg-sage-100 text-sage-700',
+        items: [
+          {
+            id: 'fitboxing',
+            short: 'ボクシング',
+            label: 'フィットボクシング（10分）',
+            sub: 'パンチを打つときにお腹をへこませて息を吐く',
+            dailyCore: true
+          },
+          {
+            id: 'squat',
+            short: 'スクワット',
+            label: '歯磨きスクワット',
+            sub: '膝がつま先より出すぎないよう、お尻を後ろに引く意識',
+            dailyCore: true
+          },
+          {
+            id: 'micro',
+            short: 'ついで運動',
+            label: 'ついで運動・ドローイン（15〜30秒）',
+            sub: 'トイレ後・お湯待ちのすき間に軽く動く',
+            dailyCore: true
+          }
+        ]
+      },
+      {
+        title: '週1回のスペシャル運動',
+        badge: '週1回',
+        badgeClass: 'bg-amber-50 text-amber-700',
+        items: [
+          {
+            id: 'commute',
+            short: '通勤歩き',
+            label: '通勤ウォーキング（週1回・早歩き意識）',
+            sub: '歩幅を靴半足分広くしてテンポよく歩く',
+            dailyCore: false
+          },
+          {
+            id: 'pool',
+            short: 'プール',
+            label: 'プール（週1回・1時間）',
+            sub: 'ウォーク25分 → スイム25分 → クールダウン10分',
+            tag: '2027年〜スタート予定',
+            dailyCore: false
+          }
+        ]
+      },
+      {
+        title: '食事のプチ改善',
+        badge: '毎日',
+        badgeClass: 'bg-sage-100 text-sage-700',
+        items: [
+          {
+            id: 'soymilk',
+            short: '豆乳見直し',
+            label: '調整豆乳を無調整（または低糖質）に1杯以上置き換え',
+            sub: '無糖紅茶＋豆乳の習慣はそのままで余分な糖質カット',
+            dailyCore: true
+          },
+          {
+            id: 'protein_am_pm',
+            short: '朝昼ﾀﾝﾊﾟｸ',
+            label: '朝または昼にタンパク質を1品追加',
+            sub: 'ゆで卵・ギリシャヨーグルト・かきたま/豆乳スープ等',
+            dailyCore: true
+          },
+          {
+            id: 'dinner_habit',
+            short: '夕食+立つ',
+            label: '夕食サラダにタンパク質＋食後10〜15分は座らない',
+            sub: 'ツナ・サラダチキン・豆腐等を少し追加して食後すぐ座らない',
+            dailyCore: true
+          }
+        ]
+      }
+    ];
+
+    const ALL_HABITS = HABIT_CATEGORIES.flatMap(c => c.items);
+    const DAILY_CORE_HABITS = ALL_HABITS.filter(h => h.dailyCore);
+
+    // =========================================================================
+    // 日付ユーティリティ
+    // =========================================================================
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatJapaneseDate(date) {
+      const days = ['日', '月', '火', '水', '木', '金', '土'];
+      return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 (${days[date.getDay()]})`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    // 週の月曜〜日曜の日付配列を返す
+    function getWeekDates(baseDate) {
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const day = d.getDay(); // 0=日, 1=月 ...
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() + diffToMonday);
+      const week = [];
+      for (let i = 0; i < 7; i++) {
+        const cur = new Date(monday);
+        cur.setDate(monday.getDate() + i);
+        week.push(cur);
+      }
+      return week;
+    }
+
+    // =========================================================================
+    // 状態管理 & localStorage
+    // =========================================================================
+    let selectedDate = new Date();
+    let habitData = {};
+    let weightLogs = {};
+
+    function loadData() {
+      try {
+        const savedHabits = localStorage.getItem(STORAGE_KEY_HABITS);
+        habitData = savedHabits ? JSON.parse(savedHabits) : {};
+      } catch (e) {
+        habitData = {};
+      }
+      try {
+        const savedWeights = localStorage.getItem(STORAGE_KEY_WEIGHTS);
+        weightLogs = savedWeights ? JSON.parse(savedWeights) : {};
+        // 初回起動時はスタート値（2026-12-22: 62.0kg）を初期ポイントとしてセット
+        if (Object.keys(weightLogs).length === 0) {
+          weightLogs['2026-12-22'] = START_WEIGHT;
+        }
+      } catch (e) {
+        weightLogs = { '2026-12-22': START_WEIGHT };
+      }
+    }
+
+    function saveHabits() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HABITS, JSON.stringify(habitData));
+      } catch (e) {}
+    }
+
+    function saveWeights() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WEIGHTS, JSON.stringify(weightLogs));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 描画: ハビットトラッカー
+    // =========================================================================
+    function renderHabits() {
+      const key = formatDateKey(selectedDate);
+      document.getElementById('selected-date-label').textContent = formatJapaneseDate(selectedDate);
+      const dayRecords = habitData[key] || {};
+
+      const container = document.getElementById('habit-list-container');
+      container.innerHTML = '';
+
+      HABIT_CATEGORIES.forEach(cat => {
+        const section = document.createElement('div');
+        section.innerHTML = `
+          <div class="flex items-center gap-2 mb-2">
+            <h3 class="text-xs sm:text-sm font-bold text-slate-700">${cat.title}</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${cat.badgeClass}">${cat.badge}</span>
+          </div>
+          <div class="space-y-2"></div>
+        `;
+        const listDiv = section.querySelector('div.space-y-2');
+
+        cat.items.forEach(item => {
+          const checked = !!dayRecords[item.id];
+          const label = document.createElement('label');
+          label.className = `flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-smooth select-none ${
+            checked ? 'bg-sage-50/80 border-sage-200' : 'bg-white border-slate-100 hover:border-sage-200'
+          }`;
+          label.innerHTML = `
+            <input type="checkbox" class="habit-checkbox sr-only" data-habit-id="${item.id}" ${checked ? 'checked' : ''}>
+            <div class="mt-0.5 w-5 h-5 rounded-md border-2 border-sage-300 bg-white flex items-center justify-center shrink-0 transition-smooth">
+              <svg class="w-3.5 h-3.5 text-white opacity-0 transform scale-75 transition-smooth" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-medium ${checked ? 'text-sage-800 line-through decoration-sage-400' : 'text-slate-800'}">${item.label}</span>
+                ${item.tag ? `<span class="px-1.5 py-0.5 text-[10px] rounded bg-sky-50 text-sky-700 font-medium">${item.tag}</span>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${item.sub}</p>
+            </div>
+          `;
+          listDiv.appendChild(label);
+        });
+
+        container.appendChild(section);
+      });
+
+      // チェックイベント
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const habitId = e.target.dataset.habitId;
+          if (!habitData[key]) habitData[key] = {};
+          habitData[key][habitId] = e.target.checked;
+          saveHabits();
+          renderHabits();
+          renderWeeklyGrid();
+        });
+      });
+
+      // 今日の達成度計算（毎日の必須6項目）
+      const doneCount = DAILY_CORE_HABITS.filter(h => !!dayRecords[h.id]).length;
+      const totalCount = DAILY_CORE_HABITS.length;
+      const pct = Math.round((doneCount / totalCount) * 100);
+      document.getElementById('daily-progress-text').textContent = `${doneCount} / ${totalCount}（${pct}%）`;
+      document.getElementById('daily-progress-bar').style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 描画: 週間チェックグリッド（月〜日）
+    // =========================================================================
+    function renderWeeklyGrid() {
+      const weekDates = getWeekDates(selectedDate);
+      const dayLabels = ['月', '火', '水', '木', '金', '土', '日'];
+      const selectedKey = formatDateKey(selectedDate);
+      const todayKey = formatDateKey(new Date());
+
+      const startStr = `${weekDates[0].getMonth() + 1}/${weekDates[0].getDate()}`;
+      const endStr = `${weekDates[6].getMonth() + 1}/${weekDates[6].getDate()}`;
+      document.getElementById('weekly-range-label').textContent = `${startStr} 〜 ${endStr}`;
+
+      const thead = document.getElementById('weekly-grid-header');
+      thead.innerHTML = `<th class="text-left py-2 pr-2 font-medium">項目</th>` + weekDates.map((d, i) => {
+        const k = formatDateKey(d);
+        const isSel = k === selectedKey;
+        const isToday = k === todayKey;
+        return `<th class="py-2 px-1 font-medium ${isSel ? 'text-sage-700 bg-sage-50 rounded-t-lg' : ''}">
+          <div>${dayLabels[i]}</div>
+          <div class="text-[10px] ${isToday ? 'font-bold text-sage-600' : 'text-slate-400'}">${d.getDate()}</div>
+        </th>`;
+      }).join('');
+
+      const tbody = document.getElementById('weekly-grid-body');
+      tbody.innerHTML = ALL_HABITS.map(h => {
+        const cells = weekDates.map(d => {
+          const k = formatDateKey(d);
+          const done = !!(habitData[k] && habitData[k][h.id]);
+          const isSel = k === selectedKey;
+          return `<td class="py-2 px-1 ${isSel ? 'bg-sage-50/70' : ''}">
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] ${
+              done ? 'bg-sage-500 text-white font-bold' : 'bg-slate-100 text-slate-300'
+            }">${done ? '✓' : '·'}</span>
+          </td>`;
+        }).join('');
+        return `<tr>
+          <td class="text-left py-2 pr-2 text-[11px] text-slate-700 whitespace-nowrap font-medium">${h.short}</td>
+          ${cells}
+        </tr>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 描画: マイルストーン概要 & 体重ログ
+    // =========================================================================
+    function renderSummaryAndLogs() {
+      const sortedDates = Object.keys(weightLogs).sort();
+      const latestDate = sortedDates[sortedDates.length - 1];
+      const latestWeight = latestDate ? Number(weightLogs[latestDate]) : START_WEIGHT;
+
+      document.getElementById('summary-current-weight').textContent = latestWeight.toFixed(1);
+
+      const totalToLose = START_WEIGHT - TARGET_WEIGHT; // 7.1
+      const lost = Math.max(0, START_WEIGHT - latestWeight);
+      const remaining = Math.max(0, latestWeight - TARGET_WEIGHT);
+      const pct = Math.min(100, Math.round((lost / totalToLose) * 100));
+
+      document.getElementById('milestone-bar').style.width = `${pct}%`;
+      if (remaining <= 0) {
+        document.getElementById('milestone-text').textContent = `目標達成！おめでとうございます！`;
+      } else {
+        document.getElementById('milestone-text').textContent = `あと ${remaining.toFixed(1)} kg（${pct}%）`;
+      }
+
+      // 最近の体重ログ表示（新しい順に最大6件）
+      const logsEl = document.getElementById('recent-weight-logs');
+      const recentDates = sortedDates.slice().reverse().slice(0, 6);
+      logsEl.innerHTML = recentDates.map(d => {
+        const [, m, day] = d.split('-');
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sage-50 border border-sage-100 text-slate-700">
+          <span class="text-slate-400">${Number(m)}/${Number(day)}</span>
+          <span class="font-bold text-sage-800">${Number(weightLogs[d]).toFixed(1)}kg</span>
+        </span>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 描画: 理論値グラフ (Chart.js)
+    // =========================================================================
+    let weightChartInstance = null;
+
+    function buildChartData() {
+      // 2026年12月を0ヶ月目として12ヶ月後（2027年12月）まで
+      const startYear = 2026;
+      const startMonth = 12; // 1-12
+      const labels = [];
+      const fastPace = []; // 月 -1.0kg
+      const slowPace = []; // 月 -0.6kg
+      const targetLine = []; // 54.9kg
+      const actualData = new Array(13).fill(null);
+
+      for (let i = 0; i <= 12; i++) {
+        const totalM = (startMonth - 1) + i;
+        const y = startYear + Math.floor(totalM / 12);
+        const m = (totalM % 12) + 1;
+        labels.push(i === 0 ? `${y}/${m}` : `${m}月`);
+
+        const f = Math.max(TARGET_WEIGHT, Number((START_WEIGHT - i * 1.0).toFixed(1)));
+        const s = Math.max(TARGET_WEIGHT, Number((START_WEIGHT - i * 0.6).toFixed(1)));
+        fastPace.push(f);
+        slowPace.push(s);
+        targetLine.push(TARGET_WEIGHT);
+      }
+
+      // ユーザーの実測値を該当月にマッピング（同じ月に複数ある場合は最新を採用）
+      const sortedDates = Object.keys(weightLogs).sort();
+      sortedDates.forEach(dateStr => {
+        const [y, m] = dateStr.split('-').map(Number);
+        const diffMonths = (y - startYear) * 12 + (m - startMonth);
+        if (diffMonths >= 0 && diffMonths <= 12) {
+          actualData[diffMonths] = Number(weightLogs[dateStr]);
+        }
+      });
+
+      return { labels, fastPace, slowPace, targetLine, actualData };
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('weightChart').getContext('2d');
+      const { labels, fastPace, slowPace, targetLine, actualData } = buildChartData();
+
+      if (weightChartInstance) {
+        weightChartInstance.destroy();
+      }
+
+      weightChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: '実測値（記録）',
+              data: actualData,
+              borderColor: '#3B533A',
+              backgroundColor: '#3B533A',
+              borderWidth: 3,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              tension: 0.25,
+              spanGaps: true,
+              order: 1
+            },
+            {
+              label: '順調ペース (月-1.0kg)',
+              data: fastPace,
+              borderColor: '#7CA17A',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              tension: 0.1,
+              order: 2
+            },
+            {
+              label: 'ゆるやかペース (月-0.6kg)',
+              data: slowPace,
+              borderColor: '#CBD5E1',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [4, 4],
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              tension: 0.1,
+              order: 3
+            },
+            {
+              label: '適正体重 (BMI 22: 54.9kg)',
+              data: targetLine,
+              borderColor: '#E11D48',
+              backgroundColor: 'transparent',
+              borderWidth: 1.5,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              pointHoverRadius: 0,
+              order: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                padding: 12,
+                font: { size: 11, family: '"Noto Sans JP", sans-serif' },
+                color: '#475569'
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(51, 65, 85, 0.92)',
+              titleFont: { size: 12, family: '"Noto Sans JP", sans-serif' },
+              bodyFont: { size: 12, family: '"Noto Sans JP", sans-serif' },
+              callbacks: {
+                label: (ctx) => ctx.parsed.y !== null ? `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} kg` : ''
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 53,
+              max: 63.5,
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                font: { size: 11 },
+                color: '#64748B',
+                callback: (v) => `${v}kg`
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: {
+                font: { size: 10 },
+                color: '#64748B',
+                maxRotation: 0
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // イベント設定 & 初期化
+    // =========================================================================
+    function init() {
+      loadData();
+
+      // 体重入力欄の初期日付を今日に
+      const dateInput = document.getElementById('weight-date-input');
+      dateInput.value = formatDateKey(new Date());
+
+      renderHabits();
+      renderWeeklyGrid();
+      renderSummaryAndLogs();
+      renderChart();
+
+      // 日付切り替えボタン
+      document.getElementById('prev-day-btn').addEventListener('click', () => {
+        selectedDate.setDate(selectedDate.getDate() - 1);
+        renderHabits();
+        renderWeeklyGrid();
+      });
+      document.getElementById('next-day-btn').addEventListener('click', () => {
+        selectedDate.setDate(selectedDate.getDate() + 1);
+        renderHabits();
+        renderWeeklyGrid();
+      });
+      document.getElementById('today-btn').addEventListener('click', () => {
+        selectedDate = new Date();
+        renderHabits();
+        renderWeeklyGrid();
+      });
+
+      // 体重記録保存
+      document.getElementById('save-weight-btn').addEventListener('click', () => {
+        const dKey = dateInput.value;
+        const val = parseFloat(document.getElementById('weight-value-input').value);
+        const toast = document.getElementById('weight-toast');
+
+        if (!dKey || isNaN(val) || val < 35 || val > 150) {
+          toast.textContent = '正しい日付と体重（35〜150kg）を入力してください。';
+          toast.classList.remove('hidden', 'text-sage-700');
+          toast.classList.add('text-rose-600');
+          return;
+        }
+
+        weightLogs[dKey] = Number(val.toFixed(1));
+        saveWeights();
+        renderSummaryAndLogs();
+        renderChart();
+
+        document.getElementById('weight-value-input').value = '';
+        toast.textContent = `${dKey} の体重（${val.toFixed(1)}kg）を記録しました！`;
+        toast.classList.remove('hidden', 'text-rose-600');
+        toast.classList.add('text-sage-700');
+        setTimeout(() => toast.classList.add('hidden'), 3000);
+      });
+
+      // リファレンスタブ切り替え
+      const tabBtns = document.querySelectorAll('.ref-tab-btn');
+      const tabContents = document.querySelectorAll('.ref-tab-content');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.tab;
+          tabBtns.forEach(b => {
+            b.classList.remove('bg-white', 'text-sage-800', 'shadow-sm', 'font-bold');
+            b.classList.add('text-slate-500', 'font-medium');
+          });
+          btn.classList.add('bg-white', 'text-sage-800', 'shadow-sm', 'font-bold');
+          btn.classList.remove('text-slate-500', 'font-medium');
+
+          tabContents.forEach(c => c.classList.add('hidden'));
+          document.getElementById(targetId).classList.remove('hidden');
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
