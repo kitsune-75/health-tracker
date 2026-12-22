@@ -174,20 +174,36 @@ export function renderWeekTable(state, selectedDate) {
     dates.push(d);
   }
   const wdays = ["日", "月", "火", "水", "木", "金", "土"];
+  const dailies = state.habits.filter((h) => h.type !== "weekly");
+  const weeklies = state.habits.filter((h) => h.type === "weekly");
+
   let html = "<thead><tr><th></th>";
   dates.forEach((d) => {
     html += `<th>${wdays[d.getDay()]}<br>${d.getDate()}</th>`;
   });
   html += "</tr></thead><tbody>";
 
-  state.habits.forEach((h) => {
-    html += `<tr><td>${escapeHtml(h.name)}</td>`;
-    dates.forEach((d) => {
-      const checked = Boolean(state.checks[formatDateKey(d)]?.[h.id]);
-      html += `<td><span class="dot ${checked ? "checked" : ""}"></span></td>`;
+  const renderGroupRows = (items) => {
+    items.forEach((h) => {
+      html += `<tr><td>${escapeHtml(h.name)}</td>`;
+      dates.forEach((d) => {
+        const checked = Boolean(state.checks[formatDateKey(d)]?.[h.id]);
+        html += `<td><span class="dot ${checked ? "checked" : ""}"></span></td>`;
+      });
+      html += "</tr>";
     });
-    html += "</tr>";
-  });
+  };
+
+  if (dailies.length) {
+    html += `<tr class="week-group-row"><td colspan="8">Daily</td></tr>`;
+    renderGroupRows(dailies);
+  }
+
+  if (weeklies.length) {
+    html += `<tr class="week-group-row is-weekly"><td colspan="8">Weekly</td></tr>`;
+    renderGroupRows(weeklies);
+  }
+
   html += "</tbody>";
   document.getElementById("weekTable").innerHTML = html;
 }
