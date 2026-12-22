@@ -50,17 +50,16 @@ body {
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--card);
-  color: var(--text);
-  font-size: 0.8rem;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
 }
-.date-nav-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
+.date-nav-btn.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 .date-row {
   position: relative;
@@ -393,16 +392,15 @@ select {
   text-overflow: ellipsis;
 }
 .back-btn {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: transparent;
+  border: none;
   color: var(--text);
-  font-size: 1rem;
+  font-size: 1.2rem;
   font-weight: 700;
   padding: 0;
   cursor: pointer;
