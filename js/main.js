@@ -14,12 +14,35 @@ let selectedDate = todayLocalKey();
 const datePicker = document.getElementById("datePicker");
 const drawer = document.getElementById("settingsDrawer");
 const overlay = document.getElementById("drawerOverlay");
+const drawerNav = document.getElementById("drawerNav");
+const menuBackBtn = document.getElementById("menuBackBtn");
+const drawerTitle = document.getElementById("drawerTitle");
+const viewPanels = document.querySelectorAll("[data-view-panel]");
+
+const VIEW_TITLES = {
+  menu: "Menu",
+  theme: "Theme",
+  habit: "Add Habit",
+  target: "Target Settings",
+  data: "Data"
+};
 
 datePicker.value = selectedDate;
 
 function applyTheme() {
   document.documentElement.setAttribute("data-style", state.settings.style || "fitness");
   document.documentElement.setAttribute("data-color", state.settings.color || "lime");
+}
+
+function showDrawerView(viewName) {
+  const isMenu = viewName === "menu";
+  drawerNav.style.display = isMenu ? "flex" : "none";
+  menuBackBtn.style.display = isMenu ? "none" : "inline-flex";
+  drawerTitle.textContent = VIEW_TITLES[viewName] || "Menu";
+
+  viewPanels.forEach((panel) => {
+    panel.style.display = panel.dataset.viewPanel === viewName ? "block" : "none";
+  });
 }
 
 function renderAll() {
@@ -41,12 +64,25 @@ function renderAll() {
   document.getElementById("startDateInput").value = state.settings.startDate || selectedDate;
 }
 
-const openDrawer = () => { drawer.classList.add("open"); overlay.classList.add("open"); };
-const closeDrawer = () => { drawer.classList.remove("open"); overlay.classList.remove("open"); };
+const openDrawer = () => {
+  showDrawerView("menu");
+  drawer.classList.add("open");
+  overlay.classList.add("open");
+};
+
+const closeDrawer = () => {
+  drawer.classList.remove("open");
+  overlay.classList.remove("open");
+};
 
 document.getElementById("menuOpenBtn").addEventListener("click", openDrawer);
 document.getElementById("menuCloseBtn").addEventListener("click", closeDrawer);
+menuBackBtn.addEventListener("click", () => showDrawerView("menu"));
 overlay.addEventListener("click", closeDrawer);
+
+document.querySelectorAll("[data-view]").forEach((btn) => {
+  btn.addEventListener("click", () => showDrawerView(btn.dataset.view));
+});
 
 datePicker.addEventListener("change", () => {
   selectedDate = datePicker.value || todayLocalKey();
