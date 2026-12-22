@@ -15,9 +15,13 @@
   <div class="container">
     <header class="app-header">
       <div class="header-left">
-        <div class="date-row">
-          <span class="header-date" id="headerDate">----年--月--日 (-)</span>
-          <input type="date" id="datePicker" class="date-picker-hidden" aria-label="日付を選択" />
+        <div class="date-nav">
+          <button class="date-nav-btn" id="prevDateBtn" aria-label="前の日">&lt;</button>
+          <div class="date-row">
+            <span class="header-date" id="headerDate">----年--月--日 (-)</span>
+            <input type="date" id="datePicker" class="date-picker-hidden" aria-label="日付を選択" />
+          </div>
+          <button class="date-nav-btn" id="nextDateBtn" aria-label="次の日">&gt;</button>
         </div>
         <h1 class="app-title">Better Me Log</h1>
       </div>
@@ -83,25 +87,25 @@
   <aside class="drawer" id="settingsDrawer" aria-label="設定メニュー">
     <div class="drawer-header">
       <div class="drawer-header-left">
-        <button class="back-btn" id="menuBackBtn" aria-label="メニュー一覧に戻る" style="display:none;">‹ 戻る</button>
+        <button class="back-btn" id="menuBackBtn" aria-label="メニュー一覧に戻る" style="display:none;">&lt;</button>
         <h3 id="drawerTitle">Menu</h3>
       </div>
       <button class="close-btn" id="menuCloseBtn" aria-label="閉じる">×</button>
     </div>
 
     <div class="drawer-body">
-      <!-- トップ一覧（ここから各画面へ移動） -->
+      <!-- トップ一覧 -->
       <nav class="drawer-nav" id="drawerNav">
         <button class="drawer-nav-item" data-view="theme">
-          <span>Theme（4スタイル × 5色）</span>
+          <span>Theme</span>
           <span class="nav-arrow">›</span>
         </button>
         <button class="drawer-nav-item" data-view="habit">
-          <span>Add Habit（習慣の追加）</span>
+          <span>Edit Habits</span>
           <span class="nav-arrow">›</span>
         </button>
         <button class="drawer-nav-item" data-view="target">
-          <span>Target Settings（目標設定）</span>
+          <span>Target Settings</span>
           <span class="nav-arrow">›</span>
         </button>
         <button class="drawer-nav-item" data-view="data">
@@ -110,28 +114,42 @@
         </button>
       </nav>
 
-      <!-- 各画面（選んだものだけ表示） -->
+      <!-- Theme -->
       <div class="drawer-view" data-view-panel="theme" style="display:none;">
         <div class="style-tabs" id="styleTabs"></div>
         <div class="color-grid" id="colorGrid"></div>
       </div>
 
+      <!-- Edit Habits（上部に保存ボタン・下部に編集中の習慣一覧） -->
       <div class="drawer-view" data-view-panel="habit" style="display:none;">
+        <div class="edit-save-bar">
+          <button class="btn primary" id="saveHabitsBtn" style="width: 100%;">変更を保存</button>
+        </div>
+
         <div class="form-row">
           <select id="newHabitType">
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
           </select>
-          <input type="number" id="newHabitTarget" min="1" max="7" value="1" style="display:none; max-width: 72px;" title="週の目標回数" />
+          <div class="weekly-target-wrap" id="newHabitTargetWrap" style="display:none;">
+            <span class="note">週</span>
+            <input type="number" id="newHabitTarget" min="1" max="7" value="1" title="1週間の目標回数" />
+            <span class="note">回</span>
+          </div>
         </div>
         <div class="form-row" style="margin-top: 8px;">
           <input type="text" id="newHabitInput" placeholder="習慣名を入力..." />
-          <button class="btn primary" id="addHabitBtn" style="flex: 0 0 auto;">追加</button>
+          <button class="btn" id="addHabitBtn" style="flex: 0 0 auto;">追加</button>
         </div>
+
         <div class="preset-label">テンプレートから追加：</div>
         <div class="preset-chips" id="presetChips"></div>
+
+        <div class="preset-label" style="margin-top: 16px;">現在の習慣一覧：</div>
+        <div id="editHabitList" class="edit-habit-list"></div>
       </div>
 
+      <!-- Target Settings -->
       <div class="drawer-view" data-view-panel="target" style="display:none;">
         <div class="settings-grid">
           <label class="field">開始体重 (kg)
@@ -150,6 +168,7 @@
         <button class="btn primary" id="saveSettingsBtn" style="margin-top: 12px; width: 100%;">目標を保存</button>
       </div>
 
+      <!-- Data Export / Import -->
       <div class="drawer-view" data-view-panel="data" style="display:none;">
         <p class="note" style="margin-bottom: 10px;">記録データはこの端末のブラウザ内のみに保存されます。</p>
         <div class="btn-group-vertical">
