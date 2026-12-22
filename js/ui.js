@@ -151,19 +151,10 @@ export function renderHabits(state, selectedDate, onUpdate) {
       const count = weekDates.filter((wd) => state.checks[wd]?.[h.id]).length;
       const tag = document.createElement("span");
       tag.className = "freq-tag";
-      tag.textContent = `${count} / ${h.target || 1}`;
+      tag.textContent = `週 ${count} / ${h.target || 1}`;
       row.appendChild(tag);
     }
 
-    const delBtn = document.createElement("button");
-    delBtn.className = "btn danger btn-del";
-    delBtn.textContent = "削除";
-    delBtn.addEventListener("click", () => {
-      state.habits = state.habits.filter((x) => x.id !== h.id);
-      saveState(state);
-      onUpdate();
-    });
-    row.appendChild(delBtn);
     return row;
   };
 
@@ -201,7 +192,7 @@ export function renderWeekTable(state, selectedDate) {
   document.getElementById("weekTable").innerHTML = html;
 }
 
-export function renderPresets(state, onUpdate) {
+export function renderPresets(onAddDraft) {
   const wrap = document.getElementById("presetChips");
   wrap.innerHTML = "";
   PRESET_HABITS.forEach((p) => {
@@ -209,13 +200,49 @@ export function renderPresets(state, onUpdate) {
     btn.className = "preset-chip";
     btn.textContent = `+ ${p.name}`;
     btn.addEventListener("click", () => {
-      state.habits.push({
+      onAddDraft({
         id: `h_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
         ...p
       });
-      saveState(state);
-      onUpdate();
     });
     wrap.appendChild(btn);
+  });
+}
+
+export function renderEditHabitList(draftHabits, onRemoveDraft) {
+  const wrap = document.getElementById("editHabitList");
+  wrap.innerHTML = "";
+
+  if (!draftHabits.length) {
+    wrap.innerHTML = '<p class="note" style="padding:10px 0;">習慣が登録されていません</p>';
+    return;
+  }
+
+  draftHabits.forEach((h) => {
+    const row = document.createElement("div");
+    row.className = "edit-habit-item";
+
+    const info = document.createElement("div");
+    info.className = "edit-habit-info";
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "edit-habit-name";
+    nameEl.textContent = h.name;
+
+    const metaEl = document.createElement("span");
+    metaEl.className = "edit-habit-meta";
+    metaEl.textContent = h.type === "weekly" ? `Weekly・週${h.target || 1}回` : "Daily・毎日";
+
+    info.appendChild(nameEl);
+    info.appendChild(metaEl);
+
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn danger btn-del";
+    delBtn.textContent = "削除";
+    delBtn.addEventListener("click", () => onRemoveDraft(h.id));
+
+    row.appendChild(info);
+    row.appendChild(delBtn);
+    wrap.appendChild(row);
   });
 }
